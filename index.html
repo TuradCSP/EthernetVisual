@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<title>Ethernet Visual – Engineering Knowledge Matrix</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --bg: #0a0018;
+    --glass: rgba(30, 10, 60, 0.42);
+    --accent-primary: #00f0ff;
+    --accent-secondary: #c300ff;
+    --text: #f0f8ff;
+    --text-dim: #b0d0ff;
+    --glow: rgba(0, 240, 255, 0.7);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: linear-gradient(135deg, #0a0018 0%, #120028 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  #neural-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    background: rgba(15, 5, 35, 0.72);
+    border-bottom: 1px solid rgba(0,240,255,0.18);
+    padding: 1.2rem 5vw;
+  }
+  #search {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.1rem 1.6rem;
+    border: 1px solid rgba(0,240,255,0.35);
+    border-radius: 999px;
+    background: rgba(20,10,60,0.5);
+    color: white;
+    font-size: 1.12rem;
+    outline: none;
+    transition: all 0.35s ease;
+  }
+  #search:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 40px rgba(0,240,255,0.35), 0 0 20px rgba(195,0,255,0.2);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    min-height: 100vh;
+  }
+  aside {
+    position: sticky;
+    top: 5.5rem;
+    height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    padding: 2.2rem 1.8rem;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid rgba(195,0,255,0.22);
+  }
+  aside h3 {
+    color: var(--accent-primary);
+    margin: 2rem 0 1rem;
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  aside a {
+    display: block;
+    padding: 0.8rem 1.2rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-radius: 10px;
+    margin: 0.4rem 0;
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+  aside a:hover, aside a.active {
+    background: rgba(0,240,255,0.15);
+    color: white;
+    transform: translateX(6px);
+  }
+  main {
+    padding: 2.5rem 5vw 8rem;
+    max-width: 1150px;
+  }
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(195,0,255,0.28);
+    border-radius: 20px;
+    padding: 2.4rem;
+    margin: 3rem 0;
+    transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .card:hover {
+    transform: translateY(-12px) scale(1.015);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(0,240,255,0.22);
+  }
+  .card h2 {
+    color: var(--accent-primary);
+    margin-bottom: 1.4rem;
+    font-size: 2.4rem;
+  }
+  .card h3 {
+    color: var(--accent-secondary);
+    margin: 1.8rem 0 1rem;
+    font-size: 1.7rem;
+  }
+  .tag {
+    display: inline-block;
+    background: rgba(0,240,255,0.12);
+    color: var(--accent-primary);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    margin: 0.4rem 0.5rem 0.4rem 0;
+  }
+  .playground {
+    margin: 1.8rem 0;
+    border: 1px solid rgba(0,240,255,0.3);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0d0820;
+  }
+  .playground pre {
+    padding: 1.6rem;
+    margin: 0;
+    font-size: 0.98rem;
+    overflow-x: auto;
+  }
+  footer {
+    position: relative;
+    padding: 9rem 5vw 6rem;
+    text-align: center;
+    background: linear-gradient(to top, #1a0040, transparent 60%);
+    overflow: hidden;
+  }
+  #magic-dust {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .developer-name {
+    font-size: 3.6rem;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: #fff;
+    text-shadow:
+      0 0 20px var(--accent-primary),
+      0 0 40px var(--accent-secondary),
+      0 0 60px var(--accent-primary);
+    animation: pulse-glitch 6s infinite;
+  }
+  @keyframes pulse-glitch {
+    0%, 100% { opacity: 1; text-shadow: 0 0 30px var(--accent-primary); }
+    25% { opacity: 0.92; text-shadow: 4px 4px var(--accent-secondary), -4px -4px var(--accent-primary); }
+    50% { opacity: 0.95; text-shadow: -5px 5px var(--accent-primary), 5px -5px var(--accent-secondary); }
+    75% { opacity: 0.9; text-shadow: 6px -6px var(--accent-secondary), -6px 6px var(--accent-primary); }
+  }
+  .social-links a {
+    color: var(--accent-primary);
+    margin: 0 1.8rem;
+    font-size: 1.8rem;
+    transition: all 0.4s;
+    text-decoration: none;
+  }
+  .social-links a:hover {
+    color: white;
+    transform: translateY(-8px);
+    text-shadow: 0 0 35px currentColor;
+  }
+  .footer-text {
+    margin: 2.2rem 0 1.8rem;
+    font-size: 1.5rem;
+    opacity: 0.92;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: relative; top: auto; height: auto; border-right: none; border-bottom: 1px solid rgba(195,0,255,0.22); }
+    .developer-name { font-size: 2.8rem; letter-spacing: 5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="neural-bg"></canvas>
+
+<header>
+  <input type="text" id="search" placeholder="Search topics — Rust, AES, Microservices, React, Kubernetes..." autocomplete="off">
+</header>
+
+<div class="layout">
+<aside>
+  <h3>Core</h3>
+  <a href="#intro" class="active">Welcome</a>
+  <a href="#traffic">Traffic Visualizer</a>
+  <a href="#languages">Programming Languages</a>
+  <a href="#frameworks">Frameworks & Libraries</a>
+  <a href="#cloud">Cloud & Security</a>
+  <a href="#patterns">System Design Patterns</a>
+  <a href="#crypto">Cryptography</a>
+  <a href="#performance">Performance & Optimization</a>
+  <h3>2026 Hot Topics</h3>
+  <a href="#aiops">AI-Ops & Observability</a>
+  <a href="#wasm">WebAssembly</a>
+  <a href="#rust">Rust Deep Dive</a>
+</aside>
+
+<main>
+
+  <section class="card" id="intro">
+    <h2>Ethernet Visual</h2>
+    <p>High-performance single-page technical encyclopedia • Cyber-cosmic design • 2026 edition</p>
+    <p style="margin-top:1.5rem;">A living knowledge matrix for engineers, hackers & system architects.</p>
+    <div style="margin-top:1.8rem;">
+      <span class="tag">Frontend</span>
+      <span class="tag">Backend</span>
+      <span class="tag">DevOps</span>
+      <span class="tag">Security</span>
+      <span class="tag">Low-level</span>
+      <span class="tag">2026</span>
+    </div>
+  </section>
+
+  <section class="card" id="languages">
+    <h2>Programming Languages</h2>
+    <h3>Rust</h3>
+    <p>Memory safety without GC • Zero-cost abstractions • Fearless concurrency</p>
+    <div><span class="tag">Ownership</span><span class="tag">Borrow Checker</span><span class="tag">async/await</span><span class="tag">Tokio</span><span class="tag">Actix</span></div>
+
+    <h3>Go (Golang)</h3>
+    <p>Simplicity at scale • Built-in concurrency • Fast compilation</p>
+    <div><span class="tag">Goroutines</span><span class="tag">Channels</span><span class="tag">gRPC</span><span class="tag">Kubernetes</span></div>
+
+    <h3>Zig</h3>
+    <p>No hidden control flow • Compile-time execution • Better C</p>
+
+    <h3>Others worth watching 2026</h3>
+    <ul style="margin:1rem 0 1rem 2rem;">
+      <li>Carbon (Google C++ successor)</li>
+      <li>Mojo (high-performance Python superset)</li>
+      <li>Gleam (type-safe BEAM language)</li>
+    </ul>
+  </section>
+
+  <section class="card" id="frameworks">
+    <h2>Frameworks & Libraries 2026</h2>
+    <h3>Frontend</h3>
+    <p>Solid.js • Qwik • Svelte 5 • React 19 (Compiler + Server Components)</p>
+
+    <h3>Backend</h3>
+    <p>axum (Rust) • Fastify / NestJS (Node) • Spring Boot 3 / Quarkus (Java) • Fiber (Go)</p>
+
+    <h3>Fullstack / Meta-frameworks</h3>
+    <p>Next.js 15 • Nuxt 4 • Remix • SvelteKit • RedwoodJS</p>
+  </section>
+
+  <section class="card" id="cloud">
+    <h2>Cloud & Security 2026 Landscape</h2>
+    <h3>Cloud Native</h3>
+    <p>Kubernetes 1.32+ • eBPF • Wasm on Kubernetes (SpinKube, Kwasm)</p>
+
+    <h3>Security Hot Topics</h3>
+    <ul style="margin:1rem 0 1rem 2rem;">
+      <li>Post-Quantum Cryptography (Kyber, Dilithium)</li>
+      <li>Zero Trust Networking</li>
+      <li>eBPF-based runtime security (Falco, Tetragon)</li>
+      <li>Supply Chain Security (SLSA, Sigstore, Cosign)</li>
+      <li>Confidential Computing (AMD SEV-SNP, Intel TDX)</li>
+    </ul>
+  </section>
+
+  <section class="card" id="patterns">
+    <h2>System Design Patterns 2026</h2>
+    <ul style="margin:1rem 0 1rem 2rem; list-style:none;">
+      <li>→ CQRS + Event Sourcing</li>
+      <li>→ Saga + Outbox Pattern</li>
+      <li>→ Backends for Frontends (BFF)</li>
+      <li>→ Cell-based Architecture</li>
+      <li>→ Data Mesh</li>
+      <li>→ GitOps 2.0 (ArgoCD + Flux)</li>
+      <li>→ Edge Computing + CDN Workers</li>
+    </ul>
+  </section>
+
+  <section class="card" id="crypto">
+    <h2>Cryptography Essentials</h2>
+    <h3>Modern Symmetric</h3>
+    <p>XChaCha20-Poly1305 • AES-256-GCM • AEGIS-256</p>
+
+    <h3>Post-Quantum Ready (2026+)</h3>
+    <p>Kyber (KEM) • Dilithium / Falcon (Signatures) • SPHINCS+</p>
+
+    <h3>Hashing 2026</h3>
+    <p>BLAKE3 > SHA-3 > SHA-256 (still everywhere)</p>
+  </section>
+
+  <section class="card" id="aiops">
+    <h2>AI-Ops & Observability 2026</h2>
+    <p>OpenTelemetry + Prometheus + Grafana Tempo + Loki</p>
+    <p>AI-powered anomaly detection • Natural language querying • Auto-remediation agents</p>
+  </section>
+
+  <section class="card">
+    <h2>Quick Reference – Most Used Ports 2026</h2>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:1rem; margin-top:1.5rem;">
+      <div><strong>80</strong> → HTTP</div>
+      <div><strong>443</strong> → HTTPS</div>
+      <div><strong>6443</strong> → Kubernetes API</div>
+      <div><strong>2379-2380</strong> → etcd</div>
+      <div><strong>5432</strong> → PostgreSQL</div>
+      <div><strong>6379</strong> → Redis</div>
+      <div><strong>27017</strong> → MongoDB</div>
+      <div><strong>4181</strong> → Kafka</div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<footer>
+  <canvas id="magic-dust"></canvas>
+
+  <div class="developer-name">TURADCSP</div>
+
+  <div class="footer-text">
+    I was developed by <strong>TuradCsp</strong>
+  </div>
+
+  <div class="social-links">
+    <a href="https://www.facebook.com/turad.ahmed.1/" target="_blank" rel="noopener">Facebook</a>
+    <a href="https://www.linkedin.com/in/md-turad-ahamed-221028255/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/TuradCSP" target="_blank" rel="noopener">GitHub</a>
+  </div>
+
+  <div style="margin-top:4rem; opacity:0.7; font-size:0.95rem;">
+    © 2026 Ethernet Visual — All rights reserved • Pure client-side knowledge matrix
+  </div>
+</footer>
+
+<script>
+// ────────────────────────────────────────────────
+// Neural Matrix Background
+// ────────────────────────────────────────────────
+const canvas = document.getElementById('neural-bg');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [];
+const mouse = { x: null, y: null, radius: 220 };
+
+window.addEventListener('mousemove', e => {
+  mouse.x = e.x;
+  mouse.y = e.y;
+});
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 2.8 + 0.8;
+    this.speedX = Math.random() * 1.4 - 0.7;
+    this.speedY = Math.random() * 1.4 - 0.7;
+    this.hue = 170 + Math.random() * 190;
+  }
+  update() {
+    if (mouse.x && mouse.y) {
+      let dx = mouse.x - this.x;
+      let dy = mouse.y - this.y;
+      let dist = Math.hypot(dx, dy);
+      if (dist < mouse.radius) {
+        let force = (mouse.radius - dist) / mouse.radius;
+        this.x -= dx * force * 0.11;
+        this.y -= dy * force * 0.11;
+      }
+    }
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+  }
+  draw() {
+    ctx.fillStyle = `hsla(${this.hue}, 90%, 70%, 0.85)`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function connectDots() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      let dx = particles[i].x - particles[j].x;
+      let dy = particles[i].y - particles[j].y;
+      let distance = Math.hypot(dx, dy);
+      if (distance < 160) {
+        ctx.strokeStyle = `hsla(${(particles[i].hue + particles[j].hue)/2}, 80%, 65%, ${1 - distance/160})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function initParticles() {
+  particles = [];
+  let count = Math.floor((canvas.width * canvas.height) / 8000);
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle());
+  }
+}
+
+function animateNeural() {
+  ctx.fillStyle = 'rgba(10, 0, 24, 0.07)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  connectDots();
+  requestAnimationFrame(animateNeural);
+}
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initParticles();
+});
+initParticles();
+animateNeural();
+
+// ────────────────────────────────────────────────
+// Magic Dust in Footer
+// ────────────────────────────────────────────────
+const dustCanvas = document.createElement('canvas');
+dustCanvas.id = 'magic-dust';
+document.querySelector('footer').prepend(dustCanvas);
+const dctx = dustCanvas.getContext('2d');
+
+function resizeDust() {
+  dustCanvas.width = window.innerWidth;
+  dustCanvas.height = 600;
+}
+resizeDust();
+window.addEventListener('resize', resizeDust);
+
+let dust = [];
+for (let i = 0; i < 140; i++) {
+  dust.push({
+    x: Math.random() * dustCanvas.width,
+    y: Math.random() * dustCanvas.height + dustCanvas.height * 0.6,
+    size: Math.random() * 2.5 + 0.6,
+    speed: Math.random() * 1.4 + 0.5,
+    hue: 170 + Math.random() * 190,
+    alpha: Math.random() * 0.5 + 0.3
+  });
+}
+
+function drawDust() {
+  dctx.fillStyle = 'rgba(26,0,64,0.08)';
+  dctx.fillRect(0,0,dustCanvas.width,dustCanvas.height);
+  dust.forEach(p => {
+    p.y -= p.speed;
+    p.alpha = 0.3 + Math.sin(Date.now() * 0.001 + p.x) * 0.2;
+    if (p.y < -30) {
+      p.y = dustCanvas.height + 30;
+      p.x = Math.random() * dustCanvas.width;
+    }
+    dctx.fillStyle = `hsla(${p.hue}, 90%, 75%, ${p.alpha})`;
+    dctx.beginPath();
+    dctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    dctx.fill();
+  });
+  requestAnimationFrame(drawDust);
+}
+drawDust();
+
+// ────────────────────────────────────────────────
+// Search + Sidebar active link
+// ────────────────────────────────────────────────
+const searchInput = document.getElementById('search');
+const cards = document.querySelectorAll('.card');
+const navLinks = document.querySelectorAll('aside a');
+
+searchInput.addEventListener('input', e => {
+  let term = e.target.value.toLowerCase().trim();
+  cards.forEach(card => {
+    card.style.display = term === '' || card.textContent.toLowerCase().includes(term) ? 'block' : 'none';
+  });
+});
+
+navLinks.forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    const targetId = this.getAttribute('href');
+    document.querySelectorAll('aside a').forEach(a => a.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelector(targetId)?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
